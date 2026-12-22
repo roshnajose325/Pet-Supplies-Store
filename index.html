@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paws &amp; Clover — Boutique Pet Store &amp; Spa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Promo strip -->
+  <div class="announce-bar">
+    Complimentary shipping over <strong>₹1,500</strong> &nbsp;·&nbsp; Use code <strong>PAWS10</strong> for 10% off your first order
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <button class="brand" data-view="shop" type="button">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="6.5" cy="9.5" r="2.1"/><circle cx="10.2" cy="6.2" r="2.1"/><circle cx="14.2" cy="6.2" r="2.1"/><circle cx="17.8" cy="9.5" r="2.1"/><path d="M12 11.4c-3.1 0-5.7 2.4-5.7 5 0 1.8 1.4 3 3.2 3 1 0 1.8-.4 2.5-.4s1.5.4 2.5.4c1.8 0 3.2-1.2 3.2-3 0-2.6-2.6-5-5.7-5Z"/></svg>
+        </span>
+        <span class="brand-text">Paws &amp; Clover</span>
+      </button>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-tab active" data-view="shop" type="button">Shop</button>
+        <button class="nav-tab" data-view="spa" type="button">Grooming &amp; Vet</button>
+        <button class="nav-tab" data-view="wishlist" type="button">
+          Wishlist <span class="badge-count" id="wishCount" hidden>0</span>
+        </button>
+        <a class="nav-tab" href="/dashboard.html" style="text-decoration:none;">Dashboard</a>
+        <button class="nav-tab" data-view="account" type="button" id="accountTabBtn">Account</button>
+        <button class="nav-tab admin-tab" data-view="admin" type="button" id="adminTabBtn" hidden>Admin</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="cart-trigger" id="openCartBtn" type="button" aria-label="Open shopping cart">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>Cart</span>
+          <span class="cart-pill" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== SHOP VIEW ===================== -->
+    <section id="view-shop" class="app-view">
+      <!-- Hero -->
+      <div class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <span class="eyebrow">Thoughtful Pet Essentials</span>
+            <h1>Calm, natural goods for <em>happier tails</em>.</h1>
+            <p>Small-batch nutrition, botanical grooming, sculpted birch cat towers, and heirloom leather collars — crafted for everyday comfort.</p>
+            <div class="hero-btns">
+              <a href="#catalog" class="btn btn-primary">Shop Collection</a>
+              <button class="btn btn-outline" data-view="spa" type="button">Book Grooming Spa</button>
+            </div>
+            <div class="hero-stats">
+              <div><strong>100%</strong><span>Vet-approved recipes</span></div>
+              <div><strong>₹1,500+</strong><span>Free shipping</span></div>
+              <div><strong>4.8★</strong><span>Happy pet parents</span></div>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <img id="heroImg" src="/static/images/banner-grooming.jpg" alt="Happy puppy wrapped in a sage towel at Paws & Clover grooming spa" />
+            <div class="hero-float-card">
+              <span class="dot-live"></span>
+              <div>
+                <strong>Full-Stack Demo</strong>
+                <span>Python · SQL · REST API</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Bar -->
+      <div class="trust-strip">
+        <div class="container trust-grid">
+          <div>🌿 Natural &amp; gentle ingredients</div>
+          <div>🚚 Fast doorstep delivery</div>
+          <div>🔄 Easy 14-day returns</div>
+          <div>🩺 Grooming &amp; vet scheduling</div>
+        </div>
+      </div>
+
+      <!-- Catalog Controls -->
+      <div class="container catalog-section" id="catalog">
+        <div class="catalog-head">
+          <div>
+            <span class="eyebrow">Curated Shelf</span>
+            <h2>Explore <em>all essentials</em></h2>
+          </div>
+          <div class="search-box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="searchInput" placeholder="Search food, toys, leather collar..." />
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="cat-pills" id="categoryPills"></div>
+          <div class="filter-controls">
+            <select id="petTypeFilter" aria-label="Filter by pet type">
+              <option value="All">All Pets</option>
+              <option value="Dog">Dog</option>
+              <option value="Cat">Cat</option>
+              <option value="Bird">Bird</option>
+              <option value="Small Pet">Small Pet</option>
+            </select>
+            <select id="priceFilter" aria-label="Filter by max price">
+              <option value="">Any Price</option>
+              <option value="750">Under ₹750</option>
+              <option value="1500">Under ₹1,500</option>
+              <option value="3000">Under ₹3,000</option>
+            </select>
+            <select id="sortFilter" aria-label="Sort products">
+              <option value="featured">Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="newest">Newest</option>
+            </select>
+            <label class="stock-check">
+              <input type="checkbox" id="inStockCheck" />
+              <span>In stock</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="results-meta" id="resultsMeta">Loading products...</div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+
+      <!-- Newsletter -->
+      <section class="newsletter-band">
+        <div class="container newsletter-inner">
+          <div>
+            <span class="eyebrow">Join the Pack</span>
+            <h2>Get <em>10% off</em> your first basket.</h2>
+            <p>Seasonal drops, pet care tips, and gentle spa reminders — no spam ever.</p>
+          </div>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" id="newsletterEmail" placeholder="you@example.com" required />
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+          </form>
+        </div>
+      </section>
+    </section>
+
+    <!-- ===================== SPA / APPOINTMENTS VIEW ===================== -->
+    <section id="view-spa" class="app-view" hidden>
+      <div class="container page-pad">
+        <div class="spa-banner">
+          <img src="/static/images/banner-grooming.jpg" alt="Gentle boutique pet grooming spa" />
+          <div class="spa-banner-overlay">
+            <span class="eyebrow eyebrow-light">Botanical Care Studio</span>
+            <h2>Calm grooming &amp; wellness visits.</h2>
+            <p>One-on-one gentle sessions with organic oat baths, paw balm, and certified pet stylists.</p>
+          </div>
+        </div>
+
+        <div class="service-grid">
+          <article class="service-card">
+            <h3>Full Botanical Spa</h3>
+            <p class="service-price">₹1,299 · 90 min</p>
+            <p>Oat &amp; chamomile bath, blow-dry, breed-specific trim, ear clean, nail buffet, and lavender paw balm.</p>
+          </article>
+          <article class="service-card">
+            <h3>Gentle Puppy / Kitten Bath</h3>
+            <p class="service-price">₹799 · 45 min</p>
+            <p>Tearless warm soak, towel cuddle dry, gentle brush-out, and sanitary tidy designed for first-timers.</p>
+          </article>
+          <article class="service-card">
+            <h3>De-Shed &amp; Coat Refresh</h3>
+            <p class="service-price">₹999 · 60 min</p>
+            <p>Conditioning brush-out, undercoat care, nail clipping, and moisturizing coat mist.</p>
+          </article>
+          <article class="service-card">
+            <h3>Wellness Vet Check</h3>
+            <p class="service-price">₹650 · 30 min</p>
+            <p>Routine physical exam, nutrition consultation, weight tracking, and vaccination planning.</p>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <form class="panel-card" id="appointmentForm">
+            <h3>Book an Appointment</h3>
+            <p class="muted" id="apptAuthHint">Sign in to save appointments to your account.</p>
+
+            <div class="form-row">
+              <label class="field">
+                <span>Pet Name</span>
+                <input type="text" id="apptPetName" placeholder="e.g., Milo" required />
+              </label>
+              <label class="field">
+                <span>Species</span>
+                <select id="apptSpecies">
+                  <option value="Dog">Dog</option>
+                  <option value="Cat">Cat</option>
+                  <option value="Bird">Bird</option>
+                  <option value="Small Pet">Small Pet</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Service</span>
+              <select id="apptService">
+                <option value="Full Botanical Spa (₹1,299)">Full Botanical Spa (₹1,299)</option>
+                <option value="Gentle Puppy / Kitten Bath (₹799)">Gentle Puppy / Kitten Bath (₹799)</option>
+                <option value="De-Shed & Coat Refresh (₹999)">De-Shed &amp; Coat Refresh (₹999)</option>
+                <option value="Wellness Vet Check (₹650)">Wellness Vet Check (₹650)</option>
+              </select>
+            </label>
+
+            <div class="form-row">
+              <label class="field">
+                <span>Preferred Date</span>
+                <input type="date" id="apptDate" required />
+              </label>
+              <label class="field">
+                <span>Time Slot</span>
+                <select id="apptTime">
+                  <option value="10:00 AM">10:00 AM</option>
+                  <option value="11:30 AM">11:30 AM</option>
+                  <option value="02:00 PM">02:00 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                  <option value="05:30 PM">05:30 PM</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Notes for Stylist / Vet</span>
+              <textarea id="apptNotes" rows="3" placeholder="Sensitive skin, favorite treats, nervous around dryers..."></textarea>
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-block">Confirm Booking</button>
+          </form>
+
+          <div class="panel-card">
+            <h3>My Upcoming Appointments</h3>
+            <div id="myAppointmentsList" class="stack-list">
+              <p class="muted">Sign in to view your scheduled visits.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== WISHLIST VIEW ===================== -->
+    <section id="view-wishlist" class="app-view" hidden>
+      <div class="container page-pad">
+        <div class="section-top-simple">
+          <span class="eyebrow">Saved Favorites</span>
+          <h2>Your <em>Wishlist</em></h2>
+        </div>
+        <div id="wishlistGrid" class="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== ACCOUNT VIEW ===================== -->
+    <section id="view-account" class="app-view" hidden>
+      <div class="container page-pad">
+        <!-- Auth Box -->
+        <div id="authSection" class="auth-wrap">
+          <div class="panel-card auth-card">
+            <div class="auth-switch">
+              <button class="auth-tab active" data-auth="login" type="button">Sign In</button>
+              <button class="auth-tab" data-auth="register" type="button">Create Account</button>
+            </div>
+
+            <form id="loginForm">
+              <h3>Welcome back</h3>
+              <label class="field"><span>Email</span><input type="email" id="loginEmail" required placeholder="roshna@example.com" /></label>
+              <label class="field"><span>Password</span><input type="password" id="loginPassword" required placeholder="••••••••" /></label>
+              <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+
+              <div class="demo-creds">
+                <span class="muted">Quick demo login:</span>
+                <div class="demo-btns">
+                  <button type="button" class="chip-btn" id="fillCustomerDemo">Customer Demo</button>
+                  <button type="button" class="chip-btn" id="fillAdminDemo">Admin Demo</button>
+                </div>
+              </div>
+            </form>
+
+            <form id="registerForm" hidden>
+              <h3>Create your account</h3>
+              <label class="field"><span>Full Name</span><input type="text" id="regName" required placeholder="Your Name" /></label>
+              <label class="field"><span>Email</span><input type="email" id="regEmail" required placeholder="you@example.com" /></label>
+              <label class="field"><span>Password (min 6 chars)</span><input type="password" id="regPassword" minlength="6" required /></label>
+              <label class="field"><span>Phone (optional)</span><input type="text" id="regPhone" placeholder="+91 ..." /></label>
+              <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Logged-In Dashboard -->
+        <div id="accountDashboard" hidden>
+          <div class="acct-header">
+            <div>
+              <span class="eyebrow">Member Hub</span>
+              <h2 id="acctWelcome">Hello!</h2>
+              <p class="muted" id="acctEmail"></p>
+            </div>
+            <button class="btn btn-outline" id="logoutBtn" type="button">Sign Out</button>
+          </div>
+
+          <div class="two-col" style="margin-bottom:2rem;">
+            <!-- Profile Form -->
+            <form class="panel-card" id="profileForm">
+              <h3>Profile &amp; Delivery Info</h3>
+              <label class="field"><span>Full Name</span><input type="text" id="profName" required /></label>
+              <label class="field"><span>Phone</span><input type="text" id="profPhone" /></label>
+              <label class="field"><span>Default Address</span><textarea id="profAddress" rows="2"></textarea></label>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+
+            <!-- Pet Profiles -->
+            <div class="panel-card">
+              <h3>My Pet Profiles</h3>
+              <div id="petsList" class="stack-list" style="margin-bottom:1rem;"></div>
+              <form id="petForm" class="mini-form">
+                <input type="text" id="petName" placeholder="Pet name" required />
+                <select id="petSpecies">
+                  <option value="Dog">Dog</option>
+                  <option value="Cat">Cat</option>
+                  <option value="Bird">Bird</option>
+                  <option value="Small Pet">Small Pet</option>
+                </select>
+                <input type="text" id="petBreed" placeholder="Breed (optional)" />
+                <input type="text" id="petAge" placeholder="Age (e.g. 2 yrs)" />
+                <button type="submit" class="btn btn-outline" style="grid-column: 1 / -1;">+ Add Pet</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Order History -->
+          <div class="panel-card">
+            <h3>Order History</h3>
+            <div id="ordersHistory" class="stack-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ADMIN VIEW ===================== -->
+    <section id="view-admin" class="app-view" hidden>
+      <div class="container page-pad">
+        <div class="acct-header">
+          <div>
+            <span class="eyebrow">Store Console</span>
+            <h2>Admin <em>Dashboard</em></h2>
+            <p class="muted" id="adminDbInfo">Manage catalog, inventory, orders, and spa appointments.</p>
+          </div>
+          <button class="btn btn-primary" id="openNewProdBtn" type="button">+ Add Product</button>
+        </div>
+
+        <div class="kpi-grid" id="adminKpis"></div>
+
+        <div class="admin-subtabs">
+          <button class="subtab active" data-admin-tab="products" type="button">Products</button>
+          <button class="subtab" data-admin-tab="orders" type="button">Orders</button>
+          <button class="subtab" data-admin-tab="appointments" type="button">Appointments</button>
+        </div>
+
+        <div id="adminProductsPane" class="panel-card table-scroll"></div>
+        <div id="adminOrdersPane" class="panel-card table-scroll" hidden></div>
+        <div id="adminAppointmentsPane" class="panel-card table-scroll" hidden></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand-text" style="font-size:1.3rem;">Paws &amp; Clover</div>
+        <p class="muted">Boutique pet essentials, natural nutrition, and calm spa care. Built with Python Flask, SQL, HTML, CSS &amp; JavaScript for Vercel.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <button class="link-btn" data-view="shop" type="button">Shop All</button>
+        <button class="link-btn" data-view="spa" type="button">Grooming &amp; Vet</button>
+        <button class="link-btn" data-view="wishlist" type="button">Wishlist</button>
+        <button class="link-btn" data-view="account" type="button">Account</button>
+      </div>
+      <div>
+        <h4>Demo Promo</h4>
+        <p class="muted">Apply code <strong>PAWS10</strong> at checkout for 10% off. Orders above ₹1,500 ship free!</p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© 2026 Paws &amp; Clover · Full-Stack Pet Store</span>
+      <span>Powered by Python + SQL</span>
+    </div>
+  </footer>
+
+  <!-- ===================== SLIDE-OVER CART DRAWER ===================== -->
+  <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping cart" hidden>
+    <div class="drawer-head">
+      <h3>Your Basket</h3>
+      <button class="icon-close" id="closeCartBtn" type="button" aria-label="Close cart">×</button>
+    </div>
+
+    <div class="drawer-body" id="cartItemsWrap"></div>
+
+    <div class="drawer-foot" id="cartFooter">
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Promo code (try PAWS10)" />
+        <button class="btn btn-outline" id="applyPromoBtn" type="button">Apply</button>
+      </div>
+      <div class="totals-list" id="cartTotals"></div>
+      <button class="btn btn-primary btn-block" id="proceedCheckoutBtn" type="button">Proceed to Checkout</button>
+    </div>
+  </aside>
+
+  <!-- ===================== PRODUCT DETAIL MODAL ===================== -->
+  <div class="modal-backdrop" id="productModal" hidden>
+    <div class="modal-card modal-lg">
+      <button class="icon-close modal-close-pos" id="closeProdModal" type="button" aria-label="Close">×</button>
+      <div id="productModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===================== CHECKOUT MODAL ===================== -->
+  <div class="modal-backdrop" id="checkoutModal" hidden>
+    <div class="modal-card">
+      <button class="icon-close modal-close-pos" id="closeCheckoutModal" type="button" aria-label="Close">×</button>
+      <form id="checkoutForm">
+        <span class="eyebrow">Secure Demo Checkout</span>
+        <h3 style="margin-bottom:1.1rem;">Shipping &amp; Payment</h3>
+        <div class="form-row">
+          <label class="field"><span>Full Name</span><input type="text" id="coName" required /></label>
+          <label class="field"><span>Email</span><input type="email" id="coEmail" required /></label>
+        </div>
+        <label class="field"><span>Street Address</span><input type="text" id="coAddress" required placeholder="14 Marine Drive" /></label>
+        <div class="form-row">
+          <label class="field"><span>City</span><input type="text" id="coCity" required placeholder="Kochi" /></label>
+          <label class="field"><span>Postal Code</span><input type="text" id="coPostal" required placeholder="682011" /></label>
+        </div>
+        <label class="field">
+          <span>Payment Method (Simulated — no real charge)</span>
+          <select id="coPayment">
+            <option value="Demo Card •••• 4242">Demo Credit / Debit Card (•••• 4242)</option>
+            <option value="UPI Demo (paws@upi)">UPI (Demo Instant Pay)</option>
+            <option value="Cash on Delivery">Cash on Delivery</option>
+          </select>
+        </label>
+        <div class="checkout-summary" id="checkoutSummary"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">Place Order</button>
+      </form>
+      <div id="orderReceipt" hidden></div>
+    </div>
+  </div>
+
+  <!-- ===================== ADMIN PRODUCT MODAL ===================== -->
+  <div class="modal-backdrop" id="adminProdModal" hidden>
+    <div class="modal-card">
+      <button class="icon-close modal-close-pos" id="closeAdminProdModal" type="button" aria-label="Close">×</button>
+      <form id="adminProdForm">
+        <h3 id="adminProdTitle" style="margin-bottom:1rem;">Add Product</h3>
+        <input type="hidden" id="apId" />
+        <label class="field"><span>Product Name</span><input type="text" id="apName" required /></label>
+        <div class="form-row">
+          <label class="field">
+            <span>Category</span>
+            <select id="apCategory">
+              <option>Food &amp; Treats</option>
+              <option>Toys</option>
+              <option>Accessories</option>
+              <option>Beds &amp; Gear</option>
+              <option>Grooming</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Pet Type</span>
+            <select id="apPetType">
+              <option>Dog</option>
+              <option>Cat</option>
+              <option>Bird</option>
+              <option>Small Pet</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row">
+          <label class="field"><span>Price (₹)</span><input type="number" step="0.01" min="1" id="apPrice" required /></label>
+          <label class="field"><span>Stock Qty</span><input type="number" min="0" id="apStock" required /></label>
+        </div>
+        <div class="form-row">
+          <label class="field"><span>Badge (optional)</span><input type="text" id="apBadge" placeholder="New Arrival" /></label>
+          <label class="field">
+            <span>Image</span>
+            <select id="apImage">
+              <option value="/static/images/prod-collar.jpg">Leather Collar</option>
+              <option value="/static/images/prod-cat-tree.jpg">Cat Tower</option>
+              <option value="/static/images/prod-carrier.jpg">Travel Carrier</option>
+              <option value="/static/images/prod-treats.jpg">Baked Treats</option>
+              <option value="/static/images/banner-grooming.jpg">Grooming Spa</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>Description</span><textarea id="apDesc" rows="3" required></textarea></label>
+        <label class="field"><span>Specs / Details</span><input type="text" id="apDetails" placeholder="Size, material, weight..." /></label>
+        <button type="submit" class="btn btn-primary btn-block">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/dashboard.html", "destination": "/static/dashboard.html" },
+    { "source": "/dashboard", "destination": "/static/dashboard.html" },
+    { "source": "/static/(.*)", "destination": "/static/$1" },
+    { "source": "/(.*)", "destination": "/static/index.html" }
+  ]
+}

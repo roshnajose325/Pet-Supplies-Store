@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Paws &amp; Clover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F4EF; --surface: #FFFFFF; --sidebar: #1F332B;
+      --ink: #1F2421; --soft: #5A625D; --muted: #7C847F; --line: #E3DDD3;
+      --sage: #2D5242; --sage-soft: #EAF1ED; --terra: #C26A46; --danger: #B43E32;
+      --amber: #B47818;
+      --serif: 'Fraunces', Georgia, serif; --sans: 'Plus Jakarta Sans', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--ink); min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Auth Gate */
+    .auth-gate {
+      min-height: 100vh; display: grid; place-items: center; padding: 1.5rem;
+      background: linear-gradient(150deg, #E9EFEA 0%, #F6F4EF 60%, #F5ECE4 100%);
+    }
+    .auth-card {
+      width: min(100%, 440px); background: var(--surface); border: 1px solid var(--line);
+      border-radius: 22px; padding: 2.2rem; box-shadow: 0 18px 46px rgba(31,36,33,0.08);
+    }
+    .auth-logo { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; color: var(--sage); margin-bottom: 0.25rem; }
+    .auth-switch {
+      display: grid; grid-template-columns: 1fr 1fr; background: var(--bg);
+      padding: 0.3rem; border-radius: 999px; margin: 1.25rem 0;
+    }
+    .auth-switch button {
+      border: none; background: transparent; padding: 0.5rem; border-radius: 999px;
+      font-weight: 600; color: var(--soft); cursor: pointer;
+    }
+    .auth-switch button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+
+    /* App Shell */
+    .shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+    .shell[hidden], .auth-gate[hidden] { display: none; }
+    .sidebar {
+      background: var(--sidebar); color: #E4ECE7; padding: 1.6rem 1.15rem;
+      display: flex; flex-direction: column; gap: 0.35rem; position: sticky; top: 0; height: 100vh;
+    }
+    .sb-brand {
+      font-family: var(--serif); font-size: 1.28rem; font-weight: 600; color: #fff;
+      padding: 0 0.7rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 0.7rem;
+    }
+    .sb-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+      border: none; background: transparent; color: #C9D7D0; text-align: left;
+      padding: 0.68rem 0.9rem; border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .sb-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .sb-btn.active { background: #315646; color: #fff; }
+    .sb-btn.admin { color: #F2BEA7; }
+    .sb-foot { margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: grid; gap: 0.4rem; }
+
+    .main { padding: 2rem 2.4rem 3.5rem; max-width: 1180px; width: 100%; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 1rem; margin-bottom: 1.75rem;
+    }
+    h1 { font-family: var(--serif); font-size: 2rem; font-weight: 500; margin: 0; }
+    h2 { font-family: var(--serif); font-size: 1.38rem; font-weight: 500; margin: 0 0 0.9rem; }
+    .muted { color: var(--muted); font-size: 0.88rem; margin: 0.2rem 0 0; }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      border-radius: 999px; padding: 0.62rem 1.2rem; font-size: 0.86rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer;
+    }
+    .btn-primary { background: var(--sage); color: #fff; }
+    .btn-primary:hover { background: #213E31; }
+    .btn-outline { background: var(--surface); border-color: var(--line); color: var(--ink); }
+    .btn-outline:hover { border-color: var(--sage); color: var(--sage); }
+    .btn-danger { background: #FBECEB; color: var(--danger); padding: 0.38rem 0.78rem; font-size: 0.78rem; }
+    .btn-block { width: 100%; }
+
+    .field { display: flex; flex-direction: column; gap: 0.32rem; margin-bottom: 0.85rem; }
+    .field span { font-size: 0.8rem; font-weight: 600; color: var(--soft); }
+    .field input, .field select, .field textarea {
+      padding: 0.64rem 0.85rem; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--bg); font-size: 0.9rem; color: var(--ink);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none; border-color: var(--sage); background: #fff;
+    }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+
+    /* KPIs & Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem 1.3rem;
+    }
+    .kpi span { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700; color: var(--muted); }
+    .kpi strong { display: block; font-family: var(--serif); font-size: 1.85rem; margin-top: 0.2rem; color: var(--ink); }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 1.45rem; margin-bottom: 1.25rem; overflow-x: auto;
+    }
+    .list-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+      padding: 0.9rem 0; border-bottom: 1px solid var(--line);
+    }
+    .list-row:last-child { border-bottom: none; }
+    .pill {
+      display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; background: var(--sage-soft); color: var(--sage);
+    }
+    .pill.pending { background: #FDF3DC; color: var(--amber); }
+    .pill.cancelled { background: #FBECEB; color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { text-align: left; padding: 0.68rem 0.55rem; border-bottom: 1px solid var(--line); }
+    th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .wish-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .wish-card {
+      border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg);
+    }
+    .wish-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+    .wish-body { padding: 0.85rem; }
+
+    .demo-row { display: flex; gap: 0.5rem; margin-top: 0.75rem; justify-content: center; }
+    .toast {
+      position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; padding: 0.65rem 1.2rem; border-radius: 999px;
+      font-size: 0.85rem; z-index: 100;
+    }
+    .toast[hidden] { display: none; }
+
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+      .sb-brand { border: none; margin: 0; padding: 0.3rem 0.8rem 0.3rem 0; width: 100%; }
+      .sb-foot { border: none; margin: 0; padding: 0; display: flex; }
+      .kpi-grid, .wish-grid { grid-template-columns: repeat(2, 1fr); }
+      .two { grid-template-columns: 1fr; }
+      .main { padding: 1.5rem 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sign-In Gate -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-logo">Paws &amp; Clover</div>
+      <p class="muted">Member &amp; Store Admin Dashboard</p>
+
+      <div class="auth-switch">
+        <button id="swLogin" class="active" type="button">Sign In</button>
+        <button id="swReg" type="button">Create Account</button>
+      </div>
+
+      <form id="loginForm">
+        <label class="field"><span>Email</span><input type="email" id="lEmail" required placeholder="roshna@example.com" /></label>
+        <label class="field"><span>Password</span><input type="password" id="lPass" required placeholder="••••••••" /></label>
+        <button class="btn btn-primary btn-block" type="submit">Open Dashboard</button>
+        <div class="demo-row">
+          <button class="btn btn-outline" id="demoCust" type="button">Customer Demo</button>
+          <button class="btn btn-outline" id="demoAdmin" type="button">Admin Demo</button>
+        </div>
+      </form>
+
+      <form id="regForm" hidden>
+        <label class="field"><span>Full Name</span><input type="text" id="rName" required /></label>
+        <label class="field"><span>Email</span><input type="email" id="rEmail" required /></label>
+        <label class="field"><span>Password (min 6)</span><input type="password" id="rPass" minlength="6" required /></label>
+        <button class="btn btn-primary btn-block" type="submit">Create Account &amp; Enter</button>
+      </form>
+
+      <div style="text-align:center; margin-top:1.25rem;">
+        <a href="/" class="muted" style="text-decoration:underline;">← Back to Storefront</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Shell -->
+  <div class="shell" id="dashShell" hidden>
+    <aside class="sidebar">
+      <a href="/" class="sb-brand">Paws &amp; Clover</a>
+      <button class="sb-btn active" data-tab="overview" type="button">Overview</button>
+      <button class="sb-btn" data-tab="orders" type="button">Orders</button>
+      <button class="sb-btn" data-tab="pets" type="button">My Pets</button>
+      <button class="sb-btn" data-tab="appointments" type="button">Appointments</button>
+      <button class="sb-btn" data-tab="wishlist" type="button">Wishlist</button>
+      <button class="sb-btn" data-tab="profile" type="button">Profile</button>
+      <button class="sb-btn admin" id="sbAdminBtn" data-tab="admin" type="button" hidden>Admin Console</button>
+
+      <div class="sb-foot">
+        <a href="/" class="sb-btn">← Shop Storefront</a>
+        <button class="sb-btn" id="logoutBtn" type="button">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview</h1>
+          <p class="muted" id="welcomeLine">Welcome back!</p>
+        </div>
+        <a href="/" class="btn btn-primary">+ Browse Store</a>
+      </div>
+
+      <!-- Overview -->
+      <section class="pane" id="pane-overview">
+        <div class="kpi-grid" id="userKpis"></div>
+        <div class="two">
+          <div class="card">
+            <h2>Recent Orders</h2>
+            <div id="ovOrders"></div>
+          </div>
+          <div class="card">
+            <h2>Upcoming Spa / Vet Visits</h2>
+            <div id="ovAppts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section class="pane" id="pane-orders" hidden>
+        <div class="card">
+          <h2>Order History</h2>
+          <div id="allOrders"></div>
+        </div>
+      </section>
+
+      <!-- Pets -->
+      <section class="pane" id="pane-pets" hidden>
+        <div class="two">
+          <form class="card" id="petForm">
+            <h2>Add a Pet Profile</h2>
+            <label class="field"><span>Name</span><input type="text" id="pName" required placeholder="e.g., Milo" /></label>
+            <div class="two">
+              <label class="field"><span>Species</span>
+                <select id="pSpecies"><option>Dog</option><option>Cat</option><option>Bird</option><option>Small Pet</option></select>
+              </label>
+              <label class="field"><span>Age</span><input type="text" id="pAge" placeholder="2 years" /></label>
+            </div>
+            <label class="field"><span>Breed</span><input type="text" id="pBreed" placeholder="Golden Retriever" /></label>
+            <label class="field"><span>Care Notes</span><textarea id="pNotes" rows="2" placeholder="Allergies, favorite treats..."></textarea></label>
+            <button class="btn btn-primary btn-block" type="submit">Save Pet</button>
+          </form>
+          <div class="card">
+            <h2>Saved Pets</h2>
+            <div id="petsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Appointments -->
+      <section class="pane" id="pane-appointments" hidden>
+        <div class="two">
+          <form class="card" id="apptForm">
+            <h2>Schedule Grooming / Vet</h2>
+            <div class="two">
+              <label class="field"><span>Pet Name</span><input type="text" id="aPet" required /></label>
+              <label class="field"><span>Species</span><select id="aSpecies"><option>Dog</option><option>Cat</option><option>Bird</option><option>Small Pet</option></select></label>
+            </div>
+            <label class="field"><span>Service</span>
+              <select id="aService">
+                <option>Full Botanical Spa (₹1,299)</option>
+                <option>Gentle Puppy / Kitten Bath (₹799)</option>
+                <option>De-Shed &amp; Coat Refresh (₹999)</option>
+                <option>Wellness Vet Check (₹650)</option>
+              </select>
+            </label>
+            <div class="two">
+              <label class="field"><span>Date</span><input type="date" id="aDate" required /></label>
+              <label class="field"><span>Time Slot</span><select id="aTime"><option>10:00 AM</option><option>11:30 AM</option><option>02:00 PM</option><option>04:00 PM</option><option>05:30 PM</option></select></label>
+            </div>
+            <label class="field"><span>Notes</span><input type="text" id="aNotes" placeholder="Sensitive skin, shy around dryers..." /></label>
+            <button class="btn btn-primary btn-block" type="submit">Book Appointment</button>
+          </form>
+          <div class="card">
+            <h2>My Bookings</h2>
+            <div id="apptList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wishlist -->
+      <section class="pane" id="pane-wishlist" hidden>
+        <div class="card">
+          <h2>Saved Wishlist Items</h2>
+          <div class="wish-grid" id="wishGrid"></div>
+        </div>
+      </section>
+
+      <!-- Profile -->
+      <section class="pane" id="pane-profile" hidden>
+        <form class="card" id="profileForm" style="max-width:560px;">
+          <h2>Profile &amp; Shipping Address</h2>
+          <label class="field"><span>Full Name</span><input type="text" id="prName" required /></label>
+          <label class="field"><span>Phone</span><input type="text" id="prPhone" /></label>
+          <label class="field"><span>Address</span><textarea id="prAddress" rows="3"></textarea></label>
+          <button class="btn btn-primary" type="submit">Save Profile</button>
+        </form>
+      </section>
+
+      <!-- Admin Console -->
+      <section class="pane" id="pane-admin" hidden>
+        <div class="kpi-grid" id="adminKpis"></div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+            <h2 style="margin:0;">Quick Add Product</h2>
+          </div>
+          <form id="adminAddForm" style="display:grid; grid-template-columns: repeat(4, 1fr); gap:0.7rem;">
+            <input type="text" id="apName" placeholder="Product name" required style="padding:0.55rem 0.75rem; border:1px solid var(--line); border-radius:10px;" />
+            <input type="number" id="apPrice" placeholder="Price (₹)" min="1" step="0.01" required style="padding:0.55rem 0.75rem; border:1px solid var(--line); border-radius:10px;" />
+            <input type="number" id="apStock" placeholder="Stock" min="0" value="15" required style="padding:0.55rem 0.75rem; border:1px solid var(--line); border-radius:10px;" />
+            <select id="apCat" style="padding:0.55rem 0.75rem; border:1px solid var(--line); border-radius:10px;">
+              <option>Accessories</option><option>Food &amp; Treats</option><option>Toys</option><option>Beds &amp; Gear</option><option>Grooming</option>
+            </select>
+            <input type="text" id="apDesc" placeholder="Short description" required style="grid-column: span 3; padding:0.55rem 0.75rem; border:1px solid var(--line); border-radius:10px;" />
+            <button class="btn btn-primary" type="submit">+ Add Product</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Manage Orders</h2>
+          <div id="adminOrders"></div>
+        </div>
+        <div class="card">
+          <h2>Manage Products</h2>
+          <div id="adminProducts"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    const fmt = (n) => `₹${Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+    const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    let toastTimer, currentUser = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg; el.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.hidden = true, 2600);
+    }
+    async function api(path, opts = {}) {
+      const r = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, ...opts });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Request failed');
+      return d;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== `pane-${name}`);
+      document.querySelectorAll('.sb-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.getElementById('pageTitle').textContent = name === 'admin' ? 'Admin Console' : name.charAt(0).toUpperCase() + name.slice(1);
+      if (name === 'admin') loadAdmin();
+    }
+
+    async function loadData() {
+      const [ordersRes, petsRes, apptRes, wishRes] = await Promise.all([
+        api('/api/orders'), api('/api/pets'), api('/api/appointments'), api('/api/wishlist')
+      ]);
+      const orders = ordersRes.orders, pets = petsRes.pets, appts = apptRes.appointments, wish = wishRes.items;
+
+      document.getElementById('userKpis').innerHTML = `
+        <div class="kpi"><span>Orders</span><strong>${orders.length}</strong></div>
+        <div class="kpi"><span>Active Visits</span><strong>${appts.filter(a => a.status === 'Confirmed').length}</strong></div>
+        <div class="kpi"><span>Saved Pets</span><strong>${pets.length}</strong></div>
+        <div class="kpi"><span>Wishlist</span><strong>${wish.length}</strong></div>
+      `;
+
+      const renderOrderRow = (o) => `
+        <div class="list-row">
+          <div>
+            <strong>${esc(o.order_number)}</strong>
+            <div class="muted">${esc(o.created_at)} · ${o.items.map(i => `${esc(i.product_name)} ×${i.quantity}`).join(', ')}</div>
+          </div>
+          <div style="text-align:right; white-space:nowrap;">
+            <strong>${fmt(o.total)}</strong><br/>
+            <span class="pill ${o.status === 'Pending' ? 'pending' : o.status === 'Cancelled' ? 'cancelled' : ''}">${esc(o.status)}</span>
+          </div>
+        </div>`;
+
+      document.getElementById('ovOrders').innerHTML = orders.length ? orders.slice(0, 3).map(renderOrderRow).join('') : '<p class="muted">No orders yet.</p>';
+      document.getElementById('allOrders').innerHTML = orders.length ? orders.map(renderOrderRow).join('') : '<p class="muted">No orders yet.</p>';
+
+      const renderApptRow = (a) => `
+        <div class="list-row">
+          <div>
+            <strong>${esc(a.pet_name)} (${esc(a.species)})</strong>
+            <div class="muted">${esc(a.service_type)} · ${esc(a.appointment_date)} at ${esc(a.time_slot)}</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="pill ${a.status === 'Cancelled' ? 'cancelled' : ''}">${esc(a.status)}</span>
+            ${a.status === 'Confirmed' ? `<div><button class="btn btn-danger" style="margin-top:0.35rem;" data-cancel="${a.id}" type="button">Cancel</button></div>` : ''}
+          </div>
+        </div>`;
+
+      document.getElementById('ovAppts').innerHTML = appts.length ? appts.slice(0, 3).map(renderApptRow).join('') : '<p class="muted">No bookings yet.</p>';
+      document.getElementById('apptList').innerHTML = appts.length ? appts.map(renderApptRow).join('') : '<p class="muted">No bookings yet.</p>';
+      document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => {
+        await api(`/api/appointments/${b.dataset.cancel}/cancel`, { method: 'PUT' });
+        toast('Appointment cancelled.'); loadData();
+      });
+
+      document.getElementById('petsList').innerHTML = pets.length ? pets.map(p => `
+        <div class="list-row">
+          <div><strong>${esc(p.name)}</strong> · ${esc(p.species)} ${p.breed ? `(${esc(p.breed)})` : ''}
+          <div class="muted">${esc(p.age || '')} ${p.notes ? `· ${esc(p.notes)}` : ''}</div></div>
+          <button class="btn btn-danger" data-del-pet="${p.id}" type="button">Remove</button>
+        </div>`).join('') : '<p class="muted">No pets added yet.</p>';
+      document.querySelectorAll('[data-del-pet]').forEach(b => b.onclick = async () => {
+        await api(`/api/pets/${b.dataset.delPet}`, { method: 'DELETE' });
+        toast('Pet removed.'); loadData();
+      });
+
+      document.getElementById('wishGrid').innerHTML = wish.length ? wish.map(w => `
+        <div class="wish-card">
+          <img src="${esc(w.image_url)}" alt="${esc(w.name)}" />
+          <div class="wish-body">
+            <strong style="font-size:0.9rem;">${esc(w.name)}</strong>
+            <div class="muted">${fmt(w.price)}</div>
+            <div style="display:flex; gap:0.4rem; margin-top:0.55rem;">
+              <button class="btn btn-primary" style="padding:0.36rem 0.8rem; font-size:0.78rem;" data-cart="${w.id}" type="button">Add to Cart</button>
+              <button class="btn btn-danger" data-unwish="${w.id}" type="button">Remove</button>
+            </div>
+          </div>
+        </div>`).join('') : '<p class="muted">Your wishlist is empty.</p>';
+      document.querySelectorAll('[data-cart]').forEach(b => b.onclick = async () => {
+        await api('/api/cart', { method: 'POST', body: JSON.stringify({ product_id: Number(b.dataset.cart), quantity: 1 }) });
+        toast('Added to cart! Head to storefront to checkout.');
+      });
+      document.querySelectorAll('[data-unwish]').forEach(b => b.onclick = async () => {
+        await api('/api/wishlist/toggle', { method: 'POST', body: JSON.stringify({ product_id: Number(b.dataset.unwish) }) });
+        toast('Removed from wishlist.'); loadData();
+      });
+    }
+
+    async function loadAdmin() {
+      const [ov, orders, prods] = await Promise.all([api('/api/admin/overview'), api('/api/admin/orders'), api('/api/products')]);
+      document.getElementById('adminKpis').innerHTML = `
+        <div class="kpi"><span>Revenue</span><strong>${fmt(ov.revenue)}</strong></div>
+        <div class="kpi"><span>Orders</span><strong>${ov.orders}</strong></div>
+        <div class="kpi"><span>Products</span><strong>${ov.products}</strong></div>
+        <div class="kpi"><span>DB Engine</span><strong style="font-size:1.35rem;">${esc(ov.database.toUpperCase())}</strong></div>
+      `;
+      document.getElementById('adminOrders').innerHTML = `<table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead><tbody>${orders.orders.map(o => `
+        <tr><td><strong>${esc(o.order_number)}</strong></td><td>${esc(o.customer_name)}</td><td>${fmt(o.total)}</td>
+        <td><select data-os="${o.id}">${['Pending','Processing','Shipped','Delivered','Cancelled'].map(s => `<option ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`;
+      document.querySelectorAll('[data-os]').forEach(s => s.onchange = async () => {
+        await api(`/api/admin/orders/${s.dataset.os}/status`, { method: 'PUT', body: JSON.stringify({ status: s.value }) });
+        toast('Order status updated!');
+      });
+
+      document.getElementById('adminProducts').innerHTML = `<table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>${prods.products.map(p => `
+        <tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.category)}</td><td>${fmt(p.price)}</td><td>${p.stock}</td>
+        <td><button class="btn btn-danger" data-dp="${p.id}" type="button">Delete</button></td></tr>`).join('')}</tbody></table>`;
+      document.querySelectorAll('[data-dp]').forEach(b => b.onclick = async () => {
+        await api(`/api/admin/products/${b.dataset.dp}`, { method: 'DELETE' });
+        toast('Product deleted.'); loadAdmin();
+      });
+    }
+
+    async function init() {
+      document.getElementById('aDate').min = new Date().toISOString().split('T')[0];
+      const { user } = await api('/api/auth/me');
+      currentUser = user;
+      if (!user) {
+        document.getElementById('authGate').hidden = false;
+        document.getElementById('dashShell').hidden = true;
+        return;
+      }
+      document.getElementById('authGate').hidden = true;
+      document.getElementById('dashShell').hidden = false;
+      document.getElementById('welcomeLine').textContent = `Signed in as ${user.name} (${user.email})`;
+      document.getElementById('prName').value = user.name || '';
+      document.getElementById('prPhone').value = user.phone || '';
+      document.getElementById('prAddress').value = user.address || '';
+      document.getElementById('sbAdminBtn').hidden = user.role !== 'admin';
+      await loadData();
+    }
+
+    document.querySelectorAll('.sb-btn[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+    document.getElementById('swLogin').onclick = () => {
+      document.getElementById('swLogin').classList.add('active'); document.getElementById('swReg').classList.remove('active');
+      document.getElementById('loginForm').hidden = false; document.getElementById('regForm').hidden = true;
+    };
+    document.getElementById('swReg').onclick = () => {
+      document.getElementById('swReg').classList.add('active'); document.getElementById('swLogin').classList.remove('active');
+      document.getElementById('loginForm').hidden = true; document.getElementById('regForm').hidden = false;
+    };
+    document.getElementById('demoCust').onclick = () => {
+      document.getElementById('lEmail').value = 'roshna@example.com'; document.getElementById('lPass').value = 'Paws123!';
+    };
+    document.getElementById('demoAdmin').onclick = () => {
+      document.getElementById('lEmail').value = 'admin@pawsandclover.shop'; document.getElementById('lPass').value = 'Admin123!';
+    };
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email: lEmail.value.trim(), password: lPass.value }) });
+        await init();
+      } catch (err) { toast(err.message); }
+    });
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/auth/register', { method: 'POST', body: JSON.stringify({ name: rName.value.trim(), email: rEmail.value.trim(), password: rPass.value }) });
+        await init();
+      } catch (err) { toast(err.message); }
+    });
+    document.getElementById('logoutBtn').onclick = async () => { await api('/api/auth/logout', { method: 'POST' }); await init(); };
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/api/auth/profile', { method: 'PUT', body: JSON.stringify({ name: prName.value.trim(), phone: prPhone.value.trim(), address: prAddress.value.trim() }) });
+      toast('Profile saved!');
+    });
+    document.getElementById('petForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/api/pets', { method: 'POST', body: JSON.stringify({ name: pName.value.trim(), species: pSpecies.value, age: pAge.value.trim(), breed: pBreed.value.trim(), notes: pNotes.value.trim() }) });
+      e.target.reset(); toast('Pet saved!'); loadData();
+    });
+    document.getElementById('apptForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/api/appointments', { method: 'POST', body: JSON.stringify({ pet_name: aPet.value.trim(), species: aSpecies.value, service_type: aService.value, appointment_date: aDate.value, time_slot: aTime.value, notes: aNotes.value.trim() }) });
+      e.target.reset(); toast('Appointment booked!'); loadData();
+    });
+    document.getElementById('adminAddForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await api('/api/admin/products', { method: 'POST', body: JSON.stringify({ name: apName.value.trim(), price: Number(apPrice.value), stock: Number(apStock.value), category: apCat.value, description: apDesc.value.trim(), pet_type: 'Dog', image_url: '/static/images/prod-collar.jpg' }) });
+      e.target.reset(); toast('Product added!'); loadAdmin();
+    });
+    init();
+  </script>
+</body>
+</html>
